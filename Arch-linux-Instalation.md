@@ -1,118 +1,189 @@
-Download:
-https://www.archlinux.org/download/
+# Arch linux
 
-Instalation guide:
-https://wiki.archlinux.org/index.php/Installation_guide#Pre-installation
-https://www.vivaolinux.com.br/artigo/Arch-Linux-Instalacao-completa?pagina=2
-https://www.vivaolinux.com.br/artigo/Arch-Linux-Instalacao-sem-complicacao
-https://www.vivaolinux.com.br/artigo/Arch-Linux-Instalacao-sem-complicacao?pagina=2
+In this file i will describe how to install Arch Linux step by step and how to
+solve some troubleshoting.
 
-USB:
-https://wiki.archlinux.org/index.php/USB_flash_installation_media#BIOS_and_UEFI_bootable_USB
+## Instalation guides:
 
-# dd bs=4M if=/path/to/archlinux.iso of=/dev/sdx status=progress oflag=sync
+Here are some useful instalation guides:
 
-EFI:
-https://wiki.archlinux.org/index.php/EFI_System_Partition
+* [Arch guide](https://wiki.archlinux.org/index.php/Installation_guide#Pre-installation)
+* [Portuguese Arch guide](https://wiki.archlinux.org/index.php/Installation_guide_(Portugu%C3%AAs))
+* [GPT UEFI guide](https://forum.archlinux-br.org/viewtopic.php?id=4453)
+* [Viva o linux 1](https://www.vivaolinux.com.br/artigo/Arch-Linux-Instalacao-sem-complicacao)
+* [Viva o linux 2](https://www.vivaolinux.com.br/artigo/Arch-Linux-Instalacao-completa)
 
-Commands:
+## Pre instalation
 
-# loadkeys br-abnt2
+### Download
 
-# fdisk -l
+Download the Arch linux [here](https://www.archlinux.org/download/)
 
-m
+### USB
 
-(Transforma pra GPT/cria partições/usa 't' pra selecionar tipo/salva)
+Here is the explanation to use `dd` command to create startup disk creator.
 
-FORMAT:
+* [dd command](https://wiki.archlinux.org/index.php/USB_flash_installation_media#BIOS_and_UEFI_bootable_USB)
 
-# mkfs.ext4 /dev/sda1
-# mkswap /dev/sda3
+Here is the command it self:
 
-MOUNT:
+`dd bs=4M if=/path/to/archlinux.iso of=/dev/sdx status=progress oflag=sync`
 
-mount /dev/sda2 /mnt
+### EFI
 
-mkdir -p /mnt/boot/efi && mount /dev/sda1 /mnt/boot/efi
+I mainly chose to use UEFI, so here is the reference to it:
 
-MIRROR:
-vim /etc/pacman.d/mirrorlist
-sobe tudo que for do Brasil.
+* [UEFI](https://wiki.archlinux.org/index.php/EFI_System_Partition)
 
-genfstab -p /mnt >> /mnt/etc/fstab
+### Instalation
 
-arch-chroot /mnt
+Here i saved all commands used while installing:
 
-pacman -S vim git links
+* Chance keyboard to Brazil type.
 
-vim /etc/vconsole.conf
-KEYMAP=br-abnt2
-FONT=lat0-16
-FONT_MAP=
+`loadkeys br-abnt2`
 
-vim /etc/timezone
-America/Sao_Paulo
+* [fdisk](https://wiki.archlinux.org/index.php/Fdisk) can manage partitions.
 
-ln -sf /usr/share/zoneinfo/America/Sao_Paulo /etc/localtime
+`fdisk -l`
 
-vim /etc/hostname
-TempoArch
+* After all partitions created, format it with [mkfs](https://wiki.archlinux.org/index.php/file_systems)
 
-mkinitcpio -p linux
+`mkfs.ext4 /dev/sda1`
 
-pacman -S wireless_tools wpa_supplicant wifi-menu dialog
+`mkswap /dev/sda3`
 
-GRUB:
-pacman -S  grub
-pacman -S  efibootmgr
-grub-install /dev/sda
-grub-mkconfig -o /boot/grub/grub.cfg
 
-VIDEO:
-pacman -S xorg-server xorg-xinit
+* Mount partitions in the specific folders.
 
-AUDIO:
-pacman -S alsa-utils
+`mount /dev/sda2 /mnt`
 
-SUDO:
-pacman -S sudo 
+`mkdir -p /mnt/boot/efi && mount /dev/sda1 /mnt/boot/efi`
 
-visudo
+* Change the mirror list to make the download faster.
+To make it, find the wanted mirros and bring to the begining of the tile.
+
+`vim /etc/pacman.d/mirrorlist`
+
+* Generate the [fstab](https://wiki.archlinux.org/index.php/fstab) file.
+
+`genfstab -p /mnt >> /mnt/etc/fstab`
+
+* Enter in you Arch Linux using [arch-chroot](https://wiki.archlinux.org/index.php/change_root#Using_arch-chroot)
+
+`arch-chroot /mnt`
+
+* Now you can install some packages to use in instalation they will remain in
+the system.
+
+`pacman -S vim git links wireless_tools wpa_supplicant wifi-menu dialog`
+
+* Set the [timezone](https://wiki.archlinux.org/index.php/Time#Time_zone).
+
+`vim /etc/timezone # Insert: America/Sao_Paulo`
+
+`ln -sf /usr/share/zoneinfo/America/Sao_Paulo /etc/localtime`
+
+* Set the "computer" name.
+
+`vim /etc/hostname # Insert: TempoArch`
+
+* Create a new *initramfs* with [mkinitcpio](https://wiki.archlinux.org/index.php/Mkinitcpio).
+
+`mkinitcpio -p linux`
+
+* Set root password.
+
+`passwd`
+
+* Configure your bootloader, I use [GRUB](https://wiki.archlinux.org/index.php/GRUB).
+
+`pacman -S  grub efibootmgr`
+
+`grub-install /dev/sda`
+
+`grub-mkconfig -o /boot/grub/grub.cfg`
+
+#### Optional instalation
+
+With the comands above, you alredy have an Arch Linux Operational System,
+Everything below is optional.
+
+* Install the display server [Xorg](https://wiki.archlinux.org/index.php/Xorg).
+
+`pacman -S xorg-server xorg-xinit`
+
+* Install [Advanced Linux Sound Architecture](https://wiki.archlinux.org/index.php/Advanced_Linux_Sound_Architecture#Installation).
+
+`pacman -S alsa-utils`
+
+* Configure users with [sudo](https://wiki.archlinux.org/index.php/sudo)
+
+`pacman -S sudo`
+
+`visudo`
+
+Change these lines:
+
+```
 ## Uncomment to allow members of group wheel to execute any command
 # %wheel ALL=(ALL) ALL
 %wheel ALL=(ALL) ALL
+```
 
-USER:
-useradd -m -g users -G wheel  <user>
+`useradd -m -g users -G wheel arthur`
 
-passwd <user>
+`passwd arthur`
 
+* Install GUI, here i use [GDM](https://wiki.archlinux.org/index.php/GDM)
+and [XFCE4](https://wiki.archlinux.org/index.php/Xfce#Installation).
 
-INTERFACE:
-pacman -S xfce4 gdm
+`pacman -S xfce4 gdm`
 
-systemctl enable gdm.service dhcpcd.service
+Don't forget to enable it!
 
-GIT:
-https://wiki.archlinux.org/index.php/git#Bash_completion
+`systemctl enable gdm.service dhcpcd.service`
+
+Ok now you have a good base to use Arch linux :D.
+
+## Troubleshoot
+
+In this section is the solution of some troubles i had.
+
+* When you need to use things like network, or docker, you need to add then to
+[systemd](https://wiki.archlinux.org/index.php/Systemd#Basic_systemctl_usage)
+configuration, like:
+
+```
+systemctl enable NetworkManager.service
+systemctl start NetworkManager.service
+```
+
+So you can run:
+
+`systemctl list-unit-files`
+
+And see what you will enable and start.
+
+* [Git autocomplete](https://wiki.archlinux.org/index.php/git#Bash_completion).
+
+```
 yaourt -S bash-completion
 source /usr/share/git/completion/git-completion.bash
+```
 
-TROUBLE: 
-systemctl enable NetworkManager.service
- systemctl start NetworkManager.service
+### XFCE
 
-LOCALE:
-https://wiki.archlinux.org/index.php/Locale_(Portugu%C3%AAs)
+I needed to configure somethings in XFCE GUI, so here is the solution:
 
-XFCE:
-https://www.xfce-look.org/p/1226869/
-yaourt -S numix
-yaourt -S numix-icon-theme-git
-(lock na screen)
-https://wiki.archlinux.org/index.php/Xfce#Lock_the_screen
-sudo pacman -S slock
+* [Icon theme](https://www.xfce-look.org/p/1226869/)
 
-NETWORK:
-sudo pacman -S network-manager-applet
+`yaourt -S numix numix-icon-theme-git`
+
+* [lock screen](https://wiki.archlinux.org/index.php/Xfce#Lock_the_screen).
+
+`sudo pacman -S slock`
+
+* Wifi applet.
+
+`sudo pacman -S network-manager-applet`
