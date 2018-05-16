@@ -138,13 +138,17 @@ Change these lines:
 * Install GUI, here i use [GDM](https://wiki.archlinux.org/index.php/GDM)
 and [XFCE4](https://wiki.archlinux.org/index.php/Xfce#Installation).
 
-`pacman -S xfce4 gdm`
+`pacman -S xfce4 lightdm lightdm-gtk-greeter`
 
 Don't forget to enable it!
 
-`systemctl enable gdm.service dhcpcd.service`
+`systemctl enable lightdm.service dhcpcd.service`
 
 Ok now you have a good base to use Arch linux :D.
+
+### More softwares
+
+`sudo pacman -S google-chrome spotify docker docker-compose firefox nvm terminator
 
 ## Troubleshoot
 
@@ -178,7 +182,7 @@ I needed to configure somethings in XFCE GUI, so here is the solution:
 
 * [Icon theme](https://www.xfce-look.org/p/1226869/)
 
-`yaourt -S numix numix-icon-theme-git`
+`yaourt -S numix-gtk-theme numix-icon-theme-git`
 
 * [lock screen](https://wiki.archlinux.org/index.php/Xfce#Lock_the_screen).
 
