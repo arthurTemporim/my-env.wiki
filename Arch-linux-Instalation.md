@@ -176,6 +176,10 @@ yaourt -S bash-completion
 source /usr/share/git/completion/git-completion.bash
 ```
 
+* Remove beep
+
+`echo "blacklist pcspkr" > /etc/modprobe.d/nobeep.conf`
+
 ### XFCE
 
 I needed to configure somethings in XFCE GUI, so here is the solution:
