@@ -140,7 +140,9 @@ and [XFCE4](https://wiki.archlinux.org/index.php/Xfce#Installation).
 
 `pacman -S xfce4 lightdm lightdm-gtk-greeter`
 
+
 Don't forget to enable it!
+
 
 `systemctl enable lightdm.service dhcpcd.service`
 
@@ -150,7 +152,7 @@ Ok now you have a good base to use Arch linux :D.
 
 `sudo pacman -S google-chrome spotify docker docker-compose firefox nvm terminator
 
-## Troubleshoot
+## Troubleshooting
 
 In this section is the solution of some troubles i had.
 
@@ -179,6 +181,10 @@ source /usr/share/git/completion/git-completion.bash
 * Remove beep
 
 `echo "blacklist pcspkr" > /etc/modprobe.d/nobeep.conf`
+
+* Update time (this happend when i use windows and back to arch in dual boot)
+
+`sudo ntpd -qg`
 
 ### XFCE
 
