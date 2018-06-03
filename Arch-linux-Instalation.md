@@ -186,6 +186,21 @@ source /usr/share/git/completion/git-completion.bash
 
 `sudo ntpd -qg`
 
+* `package-query: error while loading shared libraries: libalpm.so.10: cannot open shared object file: No such file or directory`
+
+I just removed `package-query` and `yaourt` and installed again. check 
+[this](https://archlinux.fr/yaourt-en) link.
+
+```
+git clone https://aur.archlinux.org/package-query.git
+cd package-query
+makepkg -si
+cd ..
+git clone https://aur.archlinux.org/yaourt.git
+cd yaourt
+makepkg -si
+cd ..
+```
 ### XFCE
 
 I needed to configure somethings in XFCE GUI, so here is the solution:
