@@ -88,6 +88,10 @@ the system.
 
 `vim /etc/hostname # Insert: TempoArch`
 
+* Install base system
+
+`pacstrap -i /mnt base base-devel`
+
 * Create a new *initramfs* with [mkinitcpio](https://wiki.archlinux.org/index.php/Mkinitcpio).
 
 `mkinitcpio -p linux`
