@@ -47,12 +47,27 @@ Here i saved all commands used while installing:
 
 `fdisk -l`
 
+* After you choose the desired HD you will install your Arch use this commands to manage your partitions:
+
+  * `m`: List the `fdisk` options
+
+  * `d`: Delete old partitions
+
+  * `n`: Create new partitions (pass the wanted partition sizes)
+
+  * `t`: Add a table to the partitions
+
+  * `w`: Write all changes 
+
 * After all partitions created, format it with [mkfs](https://wiki.archlinux.org/index.php/file_systems)
 
-`mkfs.ext4 /dev/sda1`
+```sh
+mkfs.vfat /dev/sda1
 
-`mkswap /dev/sda3`
+mkfs.ext4 /dev/sda3
 
+mkswap /dev/sda3
+```
 
 * Mount partitions in the specific folders.
 
@@ -65,6 +80,10 @@ To make it, find the wanted mirros and bring to the begining of the tile.
 
 `vim /etc/pacman.d/mirrorlist`
 
+* Install base system
+
+`pacstrap -i /mnt base base-devel`
+
 * Generate the [fstab](https://wiki.archlinux.org/index.php/fstab) file.
 
 `genfstab -p /mnt >> /mnt/etc/fstab`
@@ -76,7 +95,7 @@ To make it, find the wanted mirros and bring to the begining of the tile.
 * Now you can install some packages to use in instalation they will remain in
 the system.
 
-`pacman -S vim git links wireless_tools wpa_supplicant wifi-menu dialog`
+`pacman -S vim git links`
 
 * Set the [timezone](https://wiki.archlinux.org/index.php/Time#Time_zone).
 
@@ -87,10 +106,6 @@ the system.
 * Set the "computer" name.
 
 `vim /etc/hostname # Insert: TempoArch`
-
-* Install base system
-
-`pacstrap -i /mnt base base-devel`
 
 * Create a new *initramfs* with [mkinitcpio](https://wiki.archlinux.org/index.php/Mkinitcpio).
 
