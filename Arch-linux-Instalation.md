@@ -175,6 +175,17 @@ Ok now you have a good base to use Arch linux :D.
 
 In this section is the solution of some troubles i had.
 
+* Terminal don't understand 'ç' like chars, the solution was to add `export LC_ALL=pt_BR.UTF-8` in the `.bashrc`.
+If needed you can update the following env vars:
+
+```
+export LC_ALL=pt_BR.UTF-8
+export LANG=pt_BR.UTF-8
+export LANGUAGE=pt_BR.UTF-8
+```
+
+[Reference](https://perlgeek.de/en/article/set-up-a-clean-utf8-environment)
+
 * When you need to use things like network, or docker, you need to add then to
 [systemd](https://wiki.archlinux.org/index.php/Systemd#Basic_systemctl_usage)
 configuration, like:
