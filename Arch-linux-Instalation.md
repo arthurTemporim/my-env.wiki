@@ -1,9 +1,9 @@
-# Arch linux
+# Arch Linux
 
-In this file i will describe how to install Arch Linux step by step and how to
-solve some troubleshoting.
+In this file, I will describe how to install Arch Linux step by step and how to
+solve some troubleshooting.
 
-## Instalation guides:
+## Installation guides:
 
 Here are some useful instalation guides:
 
@@ -13,7 +13,7 @@ Here are some useful instalation guides:
 * [Viva o linux 1](https://www.vivaolinux.com.br/artigo/Arch-Linux-Instalacao-sem-complicacao)
 * [Viva o linux 2](https://www.vivaolinux.com.br/artigo/Arch-Linux-Instalacao-completa)
 
-## Pre instalation
+## Pre installation
 
 ### Download
 
@@ -21,7 +21,7 @@ Download the Arch linux [here](https://www.archlinux.org/download/)
 
 ### USB
 
-Here is the explanation to use `dd` command to create startup disk creator.
+Here is the explanation to use `dd` command to create a startup disk creator.
 
 * [dd command](https://wiki.archlinux.org/index.php/USB_flash_installation_media#BIOS_and_UEFI_bootable_USB)
 
@@ -37,9 +37,9 @@ I mainly chose to use UEFI, so here is the reference to it:
 
 ### Instalation
 
-Here i saved all commands used while installing:
+Here I saved all commands used while installing:
 
-* Chance keyboard to Brazil type.
+* Change the keyboard to Brazil type.
 
 `loadkeys br-abnt2`
 
@@ -47,7 +47,11 @@ Here i saved all commands used while installing:
 
 `fdisk -l`
 
-* After you choose the desired HD you will install your Arch use this commands to manage your partitions:
+* Chose a partition:
+
+`fdisk /dev/sda` 
+
+* After you choose the desired HD you will install your Arch use these commands to manage your partitions:
 
   * `m`: List the `fdisk` options
 
@@ -58,6 +62,21 @@ Here i saved all commands used while installing:
   * `t`: Add a table to the partitions
 
   * `w`: Write all changes 
+
+* Example:
+
+```sh
+# Delete existing partitions
+d 1
+d 2
+d 3
+# Create new partitions
+n <enter> +8G
+n <enter> +512M
+n <enter> <enter>
+# Write everithing
+w
+```
 
 * After all partitions created, format it with [mkfs](https://wiki.archlinux.org/index.php/file_systems)
 
@@ -75,12 +94,7 @@ mkswap /dev/sda3
 
 `mkdir -p /mnt/boot/efi && mount /dev/sda1 /mnt/boot/efi`
 
-* Change the mirror list to make the download faster.
-To make it, find the wanted mirros and bring to the begining of the tile.
-
-`vim /etc/pacman.d/mirrorlist`
-
-* Install base system
+* Install the base system
 
 `pacstrap -i /mnt base base-devel`
 
@@ -88,11 +102,11 @@ To make it, find the wanted mirros and bring to the begining of the tile.
 
 `genfstab -p /mnt >> /mnt/etc/fstab`
 
-* Enter in you Arch Linux using [arch-chroot](https://wiki.archlinux.org/index.php/change_root#Using_arch-chroot)
+* Enter in your Arch Linux using [arch-chroot](https://wiki.archlinux.org/index.php/change_root#Using_arch-chroot)
 
 `arch-chroot /mnt`
 
-* Now you can install some packages to use in instalation they will remain in
+* Now you can install some packages to use in installation they will remain in
 the system.
 
 `pacman -S vim git links`
@@ -125,7 +139,18 @@ the system.
 
 #### Optional instalation
 
-With the comands above, you alredy have an Arch Linux Operational System,
+##### Nvidia
+
+* According to [nvidia installation](https://wiki.archlinux.org/title/NVIDIA#Installation), my actual graphic card is a Geforce 940MX:
+`For the Maxwell (NV110) series and newer, including GeForce 930~, 10-20, Quadro/Tesla/Tegra cards and newer (for a detailed list, see Official Readme), install the nvidia package`
+
+So the installation is:
+
+```sh
+pacman -S nvidia
+```
+
+With the commands above, you alredy have an Arch Linux Operational System,
 Everything below is optional.
 
 * Install the display server [Xorg](https://wiki.archlinux.org/index.php/Xorg).
@@ -167,13 +192,13 @@ Don't forget to enable it!
 
 Ok now you have a good base to use Arch linux :D.
 
-### More softwares
+### More Softwares
 
 `sudo pacman -S google-chrome spotify docker docker-compose firefox nvm terminator
 
 ## Troubleshooting
 
-In this section is the solution of some troubles i had.
+In this section is the solution of some troubles I had.
 
 * Terminal don't understand 'ç' like chars, the solution was to add `export LC_ALL=pt_BR.UTF-8` in the `.bashrc`.
 If needed you can update the following env vars:
@@ -212,7 +237,7 @@ source /usr/share/git/completion/git-completion.bash
 
 `echo "blacklist pcspkr" > /etc/modprobe.d/nobeep.conf`
 
-* Update time (this happend when i use windows and back to arch in dual boot)
+* Update time (this happend when I use windows and back to arch in dual boot)
 
 `sudo ntpd -qg`
 
@@ -233,7 +258,7 @@ cd ..
 ```
 ### XFCE
 
-I needed to configure somethings in XFCE GUI, so here is the solution:
+I needed to configure some things in XFCE GUI, so here is the solution:
 
 * [Icon theme](https://www.xfce-look.org/p/1226869/)
 
