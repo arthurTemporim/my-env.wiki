@@ -96,7 +96,7 @@ mkswap /dev/sda3
 
 * Install the base system
 
-`pacstrap -i /mnt base base-devel`
+`pacstrap /mnt base base-devel linux linux-firmware vim sudo man-db`
 
 * Generate the [fstab](https://wiki.archlinux.org/index.php/fstab) file.
 
@@ -123,7 +123,7 @@ the system.
 
 * Create a new *initramfs* with [mkinitcpio](https://wiki.archlinux.org/index.php/Mkinitcpio).
 
-`mkinitcpio -p linux`
+`mkinitcpio -P`
 
 * Set root password.
 
@@ -136,6 +136,18 @@ the system.
 `grub-install /dev/sda`
 
 `grub-mkconfig -o /boot/grub/grub.cfg`
+
+### yay
+
+* [Reference](https://www.edivaldobrito.com.br/aur-helper-yay-no-arch-linux/)
+
+`sudo pacman -S git go`
+
+`git clone https://aur.archlinux.org/yay.git`
+
+`cd yay`
+
+`makepkg -si`
 
 #### Optional instalation
 
