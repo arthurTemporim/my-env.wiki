@@ -111,6 +111,36 @@ the system.
 
 `pacman -S vim git links`
 
+* Set root password.
+
+`passwd`
+
+* Install Network:
+
+```sh
+pacman -S networkmanager
+systemctl enable NetworkManager.service
+```
+* Create User:
+
+```sh
+pacman -S sudo
+visudo
+```
+
+Change these lines:
+
+```
+## Uncomment to allow members of group wheel to execute any command
+# %wheel ALL=(ALL) ALL
+%wheel ALL=(ALL) ALL
+```
+
+```sh
+useradd -m -g users -G wheel arthur
+passwd arthur
+```
+
 * Set the [timezone](https://wiki.archlinux.org/index.php/Time#Time_zone).
 
 `vim /etc/timezone # Insert: America/Sao_Paulo`
@@ -124,10 +154,6 @@ the system.
 * Create a new *initramfs* with [mkinitcpio](https://wiki.archlinux.org/index.php/Mkinitcpio).
 
 `mkinitcpio -P`
-
-* Set root password.
-
-`passwd`
 
 * Configure your bootloader, I use [GRUB](https://wiki.archlinux.org/index.php/GRUB).
 
@@ -175,21 +201,7 @@ Everything below is optional.
 
 * Configure users with [sudo](https://wiki.archlinux.org/index.php/sudo)
 
-`pacman -S sudo`
 
-`visudo`
-
-Change these lines:
-
-```
-## Uncomment to allow members of group wheel to execute any command
-# %wheel ALL=(ALL) ALL
-%wheel ALL=(ALL) ALL
-```
-
-`useradd -m -g users -G wheel arthur`
-
-`passwd arthur`
 
 * Install GUI, here i use [GDM](https://wiki.archlinux.org/index.php/GDM)
 and [XFCE4](https://wiki.archlinux.org/index.php/Xfce#Installation).
@@ -253,21 +265,6 @@ source /usr/share/git/completion/git-completion.bash
 
 `sudo ntpd -qg`
 
-* `package-query: error while loading shared libraries: libalpm.so.10: cannot open shared object file: No such file or directory`
-
-I just removed `package-query` and `yaourt` and installed again. check 
-[this](https://archlinux.fr/yaourt-en) link.
-
-```
-git clone https://aur.archlinux.org/package-query.git
-cd package-query
-makepkg -si
-cd ..
-git clone https://aur.archlinux.org/yaourt.git
-cd yaourt
-makepkg -si
-cd ..
-```
 ### XFCE
 
 I needed to configure some things in XFCE GUI, so here is the solution:
@@ -275,11 +272,3 @@ I needed to configure some things in XFCE GUI, so here is the solution:
 * [Icon theme](https://www.xfce-look.org/p/1226869/)
 
 `yaourt -S numix-gtk-theme numix-icon-theme-git`
-
-* [lock screen](https://wiki.archlinux.org/index.php/Xfce#Lock_the_screen).
-
-`sudo pacman -S slock`
-
-* Wifi applet.
-
-`sudo pacman -S network-manager-applet`
