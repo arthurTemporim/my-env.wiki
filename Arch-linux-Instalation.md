@@ -223,10 +223,17 @@ Everything below is optional.
 
 `sudo systemctl enable gdm.service`
 
+* Download my bash settings:
+
+```shell
+wget -O - https://raw.githubusercontent.com/arthurTemporim/my-env/main/bash/bashrc > .bashrc
+wget -O - https://raw.githubusercontent.com/arthurTemporim/my-env/main/bash/bash_aliases > .bash_aliases
+```
+
 * Util programs
 
 ```shell
-yay -S htop wget terminator google-chrome brave firefox
+yay -S htop wget terminator google-chrome firefox
 ```
 
 Ok, now you have a good base to use Arch Linux :D.
