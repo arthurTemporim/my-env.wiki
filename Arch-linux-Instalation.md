@@ -144,6 +144,14 @@ useradd -m -g users -G wheel arthur
 passwd arthur
 ```
 
+* Enable package parallel download
+
+Edit `/etc/pacman.conf`
+
+Find and uncomment the line:
+
+`ParallelDownloads = 5`
+
 * Set the [timezone](https://wiki.archlinux.org/index.php/Time#Time_zone).
 
 `vim /etc/timezone # Insert: America/Sao_Paulo`
@@ -207,16 +215,9 @@ Everything below is optional.
 `pacman -S alsa-utils`
 
 
-* Install GUI, here I use [GDM](https://wiki.archlinux.org/index.php/GDM)
-and [XFCE4](https://wiki.archlinux.org/index.php/Xfce#Installation).
+* Install GUI, here I use [GNOME](https://wiki.archlinux.org/title/GNOME_(Portugu%C3%AAs)
 
-`pacman -S xfce4 lightdm lightdm-gtk-greeter`
-
-
-Don't forget to enable it!
-
-
-`systemctl enable lightdm.service dhcpcd.service`
+`sudo pacman -S gnome`
 
 Ok, now you have a good base to use Arch Linux :D.
 
@@ -268,11 +269,3 @@ source /usr/share/git/completion/git-completion.bash
 * Update time (this happened when I use windows and back to arch in dual boot)
 
 `sudo ntpd -qg`
-
-### XFCE
-
-I needed to configure some things in XFCE GUI, so here is the solution:
-
-* [Icon theme](https://www.xfce-look.org/p/1226869/)
-
-`yaourt -S numix-gtk-theme numix-icon-theme-git`
