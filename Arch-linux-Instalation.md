@@ -99,7 +99,7 @@ mkfs.ext4 /dev/sda3
 
 * Install the base system
 
-`pacstrap /mnt base base-devel linux linux-firmware sudo man-db vim git links make`
+`pacstrap /mnt base base-devel linux linux-firmware sudo man-db`
 
 * Generate the [fstab](https://wiki.archlinux.org/index.php/fstab) file.
 
@@ -112,7 +112,7 @@ mkfs.ext4 /dev/sda3
 * Now you can install some packages to use in the installation they will remain in
 the system.
 
-`pacman -S vim git links`
+`pacman -S vim git links make`
 
 * Set root password.
 
@@ -152,7 +152,7 @@ passwd arthur
 
 * Set the "computer" name.
 
-`vim /etc/hostname # Insert: TempoArch`
+`vim /etc/hostname # Insert: tempoarch`
 
 * Create a new *initramfs* with [mkinitcpio](https://wiki.archlinux.org/index.php/Mkinitcpio).
 
@@ -170,7 +170,11 @@ passwd arthur
 
 * [Reference](https://www.edivaldobrito.com.br/aur-helper-yay-no-arch-linux/)
 
-`sudo pacman -S git go`
+`sudo pacman -S go`
+
+* execute os comandos abaixo como usuario
+
+`su arthur`
 
 `git clone https://aur.archlinux.org/yay.git`
 
