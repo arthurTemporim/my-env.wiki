@@ -93,6 +93,10 @@ mkfs.ext4 /dev/sda3
 
 `mkdir -p /mnt/boot/efi && mount /dev/sda1 /mnt/boot/efi`
 
+* Update Keyring
+
+`pacman -Sy archlinux-keyring`
+
 * Install the base system
 
 `pacstrap /mnt base base-devel linux linux-firmware sudo man-db vim git links make`
