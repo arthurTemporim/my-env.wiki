@@ -219,9 +219,15 @@ Everything below is optional.
 
 `sudo pacman -S gnome`
 
-* Enable GDM:
+* Enable GDM
 
 `sudo systemctl enable gdm.service`
+
+* Util programs
+
+```shell
+yay -S htop wget terminator google-chrome brave firefox
+```
 
 Ok, now you have a good base to use Arch Linux :D.
 
