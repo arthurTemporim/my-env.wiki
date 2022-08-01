@@ -219,6 +219,10 @@ Everything below is optional.
 
 `sudo pacman -S gnome`
 
+* Enable GDM:
+
+`sudo systemctl enable gdm.service`
+
 Ok, now you have a good base to use Arch Linux :D.
 
 ### More Softwares
