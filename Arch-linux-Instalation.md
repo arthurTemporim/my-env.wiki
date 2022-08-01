@@ -67,36 +67,35 @@ Here I saved all commands used while installing:
 
 ```sh
 # Delete existing partitions
-d 1
-d 2
-d 3
+d <enter>
+
 # Create new partitions
-n <enter> +8G
 n <enter> +512M
+n <enter> +16G
 n <enter> <enter>
-# Write everithing
+# Write everything
 w
 ```
 
-* After all partitions created, format it with [mkfs](https://wiki.archlinux.org/index.php/file_systems)
+* After all partitions were created, format it with [mkfs](https://wiki.archlinux.org/index.php/file_systems)
 
 ```sh
 mkfs.vfat /dev/sda1
 
-mkfs.ext4 /dev/sda3
+mkswap /dev/sda2
 
-mkswap /dev/sda3
+mkfs.ext4 /dev/sda3
 ```
 
 * Mount partitions in the specific folders.
 
-`mount /dev/sda2 /mnt`
+`mount /dev/sda3 /mnt`
 
 `mkdir -p /mnt/boot/efi && mount /dev/sda1 /mnt/boot/efi`
 
 * Install the base system
 
-`pacstrap /mnt base base-devel linux linux-firmware vim sudo man-db`
+`pacstrap /mnt base base-devel linux linux-firmware sudo man-db vim git links make`
 
 * Generate the [fstab](https://wiki.archlinux.org/index.php/fstab) file.
 
@@ -106,7 +105,7 @@ mkswap /dev/sda3
 
 `arch-chroot /mnt`
 
-* Now you can install some packages to use in installation they will remain in
+* Now you can install some packages to use in the installation they will remain in
 the system.
 
 `pacman -S vim git links`
@@ -188,7 +187,7 @@ So the installation is:
 pacman -S nvidia
 ```
 
-With the commands above, you alredy have an Arch Linux Operational System,
+With the commands above, you already have an Arch Linux Operational System,
 Everything below is optional.
 
 * Install the display server [Xorg](https://wiki.archlinux.org/index.php/Xorg).
@@ -203,7 +202,7 @@ Everything below is optional.
 
 
 
-* Install GUI, here i use [GDM](https://wiki.archlinux.org/index.php/GDM)
+* Install GUI, here I use [GDM](https://wiki.archlinux.org/index.php/GDM)
 and [XFCE4](https://wiki.archlinux.org/index.php/Xfce#Installation).
 
 `pacman -S xfce4 lightdm lightdm-gtk-greeter`
@@ -214,7 +213,7 @@ Don't forget to enable it!
 
 `systemctl enable lightdm.service dhcpcd.service`
 
-Ok now you have a good base to use Arch linux :D.
+Ok, now you have a good base to use Arch Linux :D.
 
 ### More Softwares
 
@@ -222,9 +221,9 @@ Ok now you have a good base to use Arch linux :D.
 
 ## Troubleshooting
 
-In this section is the solution of some troubles I had.
+This section is the solution to some troubles I had.
 
-* Terminal don't understand 'ç' like chars, the solution was to add `export LC_ALL=pt_BR.UTF-8` in the `.bashrc`.
+* Terminal doesn't understand 'ç' like chars, the solution was to add `export LC_ALL=pt_BR.UTF-8` in the `.bashrc`.
 If needed you can update the following env vars:
 
 ```
@@ -261,7 +260,7 @@ source /usr/share/git/completion/git-completion.bash
 
 `echo "blacklist pcspkr" > /etc/modprobe.d/nobeep.conf`
 
-* Update time (this happend when I use windows and back to arch in dual boot)
+* Update time (this happened when I use windows and back to arch in dual boot)
 
 `sudo ntpd -qg`
 
