@@ -228,7 +228,44 @@ Everything below is optional.
 ```shell
 wget -O - https://raw.githubusercontent.com/arthurTemporim/my-env/main/bash/bashrc > .bashrc
 wget -O - https://raw.githubusercontent.com/arthurTemporim/my-env/main/bash/bash_aliases > .bash_aliases
+
+source ~/.bashrc
 ```
+
+* Python
+
+pip:
+
+```shell
+yay -S python-pip
+pip install --upgrade pip
+```
+
+env:
+
+```shell
+pip install virtualenv
+```
+
+pyenv:
+
+```shell
+yay -S pyenv
+yay -S pyenv-virtualenv
+```
+
+virtualenvwrapper:
+
+```shell
+yay -s python-virtualenvwrapper
+```
+
+pyenv + virtualenvwrapper:
+
+```shell
+yay -S pyenv-virtualenvwrapper
+source .bashrc
+pyenv virtualenvwrapper
 
 * Util programs
 
