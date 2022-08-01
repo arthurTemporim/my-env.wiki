@@ -206,9 +206,6 @@ Everything below is optional.
 
 `pacman -S alsa-utils`
 
-* Configure users with [sudo](https://wiki.archlinux.org/index.php/sudo)
-
-
 
 * Install GUI, here I use [GDM](https://wiki.archlinux.org/index.php/GDM)
 and [XFCE4](https://wiki.archlinux.org/index.php/Xfce#Installation).
