@@ -266,6 +266,7 @@ pyenv + virtualenvwrapper:
 yay -S pyenv-virtualenvwrapper
 source .bashrc
 pyenv virtualenvwrapper
+```
 
 * Util programs
 
