@@ -182,6 +182,8 @@ yay -s os-prober
 vim /etc/default/grub
 ```
 
+Now windows will be listed when start up
+
 ### yay
 
 * [Reference](https://www.edivaldobrito.com.br/aur-helper-yay-no-arch-linux/)
