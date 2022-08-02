@@ -313,7 +313,7 @@ And see what you will enable and start.
 * [Git autocomplete](https://wiki.archlinux.org/index.php/git#Bash_completion).
 
 ```
-yaourt -S bash-completion
+yay -S bash-completion
 source /usr/share/git/completion/git-completion.bash
 ```
 
