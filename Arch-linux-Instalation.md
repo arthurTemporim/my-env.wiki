@@ -174,6 +174,14 @@ Find and uncomment the line:
 
 `grub-mkconfig -o /boot/grub/grub.cfg`
 
+* If dual boot with windows or other systems is need to install os-prober
+
+```shell
+yay -s os-prober
+# Edit the file /etc/default/grub and uncomment the line with the env var GRUB_DISABLE_OS_PROBER=false
+vim /etc/default/grub
+```
+
 ### yay
 
 * [Reference](https://www.edivaldobrito.com.br/aur-helper-yay-no-arch-linux/)
