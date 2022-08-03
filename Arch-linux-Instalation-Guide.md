@@ -281,14 +281,17 @@ pyenv virtualenvwrapper
 * Util programs
 
 ```shell
-yay -S htop wget terminator google-chrome firefox
+# General programs
+yay -S htop wget terminator google-chrome firefox spotify
+# Bluetooth
+yay -S bluez-utils
+sudo systemctl enable  bluetooth.service
+# Docker
+yay -S docker docker-compose
+sudo usermod -aG docker $USER
 ```
 
 Ok, now you have a good base to use Arch Linux :D.
-
-### More Softwares
-
-`sudo pacman -S google-chrome spotify docker docker-compose firefox nvm terminator
 
 ## Troubleshooting
 
