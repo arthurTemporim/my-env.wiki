@@ -282,7 +282,7 @@ pyenv virtualenvwrapper
 
 ```shell
 # General programs
-yay -S htop wget terminator google-chrome firefox spotify
+yay -S htop tree wget terminator google-chrome firefox spotify
 # Bluetooth
 yay -S bluez-utils
 sudo systemctl enable  bluetooth.service
