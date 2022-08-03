@@ -297,6 +297,21 @@ Ok, now you have a good base to use Arch Linux :D.
 
 This section is the solution to some troubles I had.
 
+* Gnome system monitor applet
+
+```shell
+#Clone the repository
+git clone https://github.com/paradoxxxzero/gnome-shell-system-monitor-applet.git
+cd gnome-shell-system-monitor-applet
+make install
+# Edit the file
+vim ~/.local/share/gnome-shell/extensions/system-monitor@paradoxxx.zero.gmail.com/metadata.json
+# Add "version": "42" to the end of the file (inside the json brackets)
+# Log out and it's done
+```
+
+[Reference](https://github.com/paradoxxxzero/gnome-shell-system-monitor-applet/issues/737#issuecomment-1109814511) to solve this issue.
+
 * Terminal doesn't understand 'ç' like chars, the solution was to add `export LC_ALL=pt_BR.UTF-8` in the `.bashrc`.
 If needed you can update the following env vars:
 
