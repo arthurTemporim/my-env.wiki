@@ -180,7 +180,7 @@ Find and uncomment the line:
 
 `sudo pacman -S go`
 
-* execute os comandos abaixo como usuario
+* execute os comandos abaixo como usário comum (não root):
 
 `su arthur`
 
@@ -193,12 +193,14 @@ Find and uncomment the line:
 * If dual boot with windows or other systems is need to install os-prober
 
 ```shell
-yay -s os-prober
-# Edit the file /etc/default/grub and uncomment the line with the env var GRUB_DISABLE_OS_PROBER=false
+yay -S os-prober update-grub
+# Edit the file /etc/default/grub and uncomment the line with the env var:
+GRUB_DISABLE_OS_PROBER=false
 vim /etc/default/grub
+update-grub
 ```
 
-Now windows will be listed when start up
+Now windows will be listed when start up.
 
 #### Optional installation 
 
@@ -235,8 +237,8 @@ Everything below is optional.
 * Download my bash settings:
 
 ```shell
-wget -O - https://raw.githubusercontent.com/arthurTemporim/my-env/main/bash/bashrc > .bashrc
-wget -O - https://raw.githubusercontent.com/arthurTemporim/my-env/main/bash/bash_aliases > .bash_aliases
+wget -O - https://raw.githubusercontent.com/arthurTemporim/my-env/main/bash/bashrc > ~/.bashrc
+wget -O - https://raw.githubusercontent.com/arthurTemporim/my-env/main/bash/bash_aliases > ~/.bash_aliases
 
 source ~/.bashrc
 ```
@@ -266,7 +268,7 @@ yay -S pyenv-virtualenv
 virtualenvwrapper:
 
 ```shell
-yay -s python-virtualenvwrapper
+yay -S python-virtualenvwrapper
 ```
 
 pyenv + virtualenvwrapper:
