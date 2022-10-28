@@ -174,16 +174,6 @@ Find and uncomment the line:
 
 `grub-mkconfig -o /boot/grub/grub.cfg`
 
-* If dual boot with windows or other systems is need to install os-prober
-
-```shell
-yay -s os-prober
-# Edit the file /etc/default/grub and uncomment the line with the env var GRUB_DISABLE_OS_PROBER=false
-vim /etc/default/grub
-```
-
-Now windows will be listed when start up
-
 ### yay
 
 * [Reference](https://www.edivaldobrito.com.br/aur-helper-yay-no-arch-linux/)
@@ -200,7 +190,17 @@ Now windows will be listed when start up
 
 `makepkg -si`
 
-#### Optional instalation
+* If dual boot with windows or other systems is need to install os-prober
+
+```shell
+yay -s os-prober
+# Edit the file /etc/default/grub and uncomment the line with the env var GRUB_DISABLE_OS_PROBER=false
+vim /etc/default/grub
+```
+
+Now windows will be listed when start up
+
+#### Optional installation 
 
 ##### Nvidia
 
@@ -223,7 +223,6 @@ Everything below is optional.
 * Install [Advanced Linux Sound Architecture](https://wiki.archlinux.org/index.php/Advanced_Linux_Sound_Architecture#Installation).
 
 `pacman -S alsa-utils`
-
 
 * Install GUI, here I use [GNOME](https://wiki.archlinux.org/title/GNOME_(Portugu%C3%AAs)
 
