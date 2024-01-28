@@ -43,6 +43,10 @@ Here I saved all commands used while installing:
 
 `loadkeys br-abnt2`
 
+* Disable beep:
+
+ˋrmmod pcspkrˋ
+
 * [fdisk](https://wiki.archlinux.org/index.php/Fdisk) can manage partitions.
 
 `fdisk -l`
@@ -80,18 +84,18 @@ w
 * After all partitions were created, format it with [mkfs](https://wiki.archlinux.org/index.php/file_systems)
 
 ```sh
-mkfs.vfat /dev/sda1
+mkfs.vfat /dev/nvme0n1p1
 
-mkswap /dev/sda2
+mkswap /dev/nvme0n1p2
 
-mkfs.ext4 /dev/sda3
+mkfs.ext4 /dev/nvme0n1p3
 ```
 
 * Mount partitions in the specific folders.
 
-`mount /dev/sda3 /mnt`
+`mount /dev/nvme0n1p3 /mnt`
 
-`mkdir -p /mnt/boot/efi && mount /dev/sda1 /mnt/boot/efi`
+`mkdir -p /mnt/boot/efi && mount /dev/nvme0n1p1 /mnt/boot/efi`
 
 * Update Keyring
 
@@ -109,10 +113,18 @@ mkfs.ext4 /dev/sda3
 
 `arch-chroot /mnt`
 
+* Enable package parallel download
+
+Edit `/etc/pacman.conf`
+
+Find and uncomment the line:
+
+`ParallelDownloads = 10`
+
 * Now you can install some packages to use in the installation they will remain in
 the system.
 
-`pacman -S vim git links make`
+`pacman -S vim git links make tree htop go sudo networkmanager grub efibootmgr`
 
 * Set root password.
 
@@ -121,13 +133,11 @@ the system.
 * Install Network:
 
 ```sh
-pacman -S networkmanager
 systemctl enable NetworkManager.service
 ```
 * Create User:
 
 ```sh
-pacman -S sudo
 visudo
 ```
 
@@ -143,14 +153,6 @@ Change these lines:
 useradd -m -g users -G wheel arthur
 passwd arthur
 ```
-
-* Enable package parallel download
-
-Edit `/etc/pacman.conf`
-
-Find and uncomment the line:
-
-`ParallelDownloads = 5`
 
 * Set the [timezone](https://wiki.archlinux.org/index.php/Time#Time_zone).
 
@@ -170,7 +172,7 @@ Find and uncomment the line:
 
 `pacman -S  grub efibootmgr`
 
-`grub-install /dev/sda`
+`grub-install /dev/nvme0n1p1`
 
 `grub-mkconfig -o /boot/grub/grub.cfg`
 
