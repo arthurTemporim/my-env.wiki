@@ -170,8 +170,6 @@ passwd arthur
 
 * Configure your bootloader, I use [GRUB](https://wiki.archlinux.org/index.php/GRUB).
 
-`pacman -S  grub efibootmgr`
-
 `grub-install /dev/nvme0n1p1`
 
 `grub-mkconfig -o /boot/grub/grub.cfg`
@@ -180,11 +178,11 @@ passwd arthur
 
 * [Reference](https://www.edivaldobrito.com.br/aur-helper-yay-no-arch-linux/)
 
-`sudo pacman -S go`
-
 * execute os comandos abaixo como usário comum (não root):
 
 `su arthur`
+
+ˋcd /home/arthurˋ
 
 `git clone https://aur.archlinux.org/yay.git`
 
