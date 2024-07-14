@@ -103,7 +103,7 @@ mkfs.ext4 /dev/nvme0n1p3
 
 * Install the base system
 
-`pacstrap /mnt base base-devel linux linux-firmware sudo man-db`
+`pacstrap /mnt base base-devel linux linux-firmware sudo man-db vim`
 
 * Generate the [fstab](https://wiki.archlinux.org/index.php/fstab) file.
 
