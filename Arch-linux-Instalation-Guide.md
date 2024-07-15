@@ -124,7 +124,7 @@ Find and uncomment the line:
 * Now you can install some packages to use in the installation they will remain in
 the system.
 
-`pacman -S vim git links make tree htop go sudo networkmanager grub efibootmgr`
+`pacman -S vim git links make tree htop go sudo networkmanager grub efibootmgr bash-completion`
 
 * Set root password.
 
