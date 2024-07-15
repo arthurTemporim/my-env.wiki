@@ -182,7 +182,7 @@ passwd arthur
 
 `su arthur`
 
-ˋcd /home/arthurˋ
+`cd /home/arthur`
 
 `git clone https://aur.archlinux.org/yay.git`
 
