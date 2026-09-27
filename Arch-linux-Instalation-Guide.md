@@ -121,10 +121,16 @@ Find and uncomment the line:
 
 `ParallelDownloads = 10`
 
-* Now you can install some packages to use in the installation they will remain in
+* Now you can install some packages to use in the installation; they will remain in
 the system.
 
-`pacman -S vim git links make tree htop go sudo networkmanager grub efibootmgr bash-completion`
+> Essential
+
+`pacman -S vim networkmanager grub efibootmgr`
+
+> Useful
+
+`pacman -S vim git links make tree htop go sudo bash-completion curl docker docker-compose ffmpeg github-cli openssh python vim wget yt-dlp`
 
 * Set root password.
 
@@ -178,7 +184,7 @@ passwd arthur
 
 * [Reference](https://www.edivaldobrito.com.br/aur-helper-yay-no-arch-linux/)
 
-* execute os comandos abaixo como usário comum (não root):
+* Execute as a common user (not as root):
 
 `su arthur`
 
@@ -190,7 +196,7 @@ passwd arthur
 
 `makepkg -si`
 
-* If dual boot with windows or other systems is need to install os-prober
+* If dual-booting with Windows or other systems is need to install os-prober
 
 ```shell
 yay -S os-prober update-grub
@@ -200,7 +206,7 @@ vim /etc/default/grub
 update-grub
 ```
 
-Now windows will be listed when start up.
+Now Windows will be listed when starting up.
 
 #### Optional installation 
 
@@ -350,6 +356,6 @@ source /usr/share/git/completion/git-completion.bash
 
 `echo "blacklist pcspkr" > /etc/modprobe.d/nobeep.conf`
 
-* Update time (this happened when I use windows and back to arch in dual boot)
+* Update time (this happens when I use Windows and go back to Arch in dual boot)
 
 `sudo ntpd -qg`
