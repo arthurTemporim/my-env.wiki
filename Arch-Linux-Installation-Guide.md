@@ -5,14 +5,17 @@ This guide installs Arch Linux step by step on an **NVMe SSD**, next to **Window
 - **btrfs** with snapshots, so a bad update can be undone from the boot menu.
 - **GRUB**, **GNOME** (Wayland), **PipeWire** and **zram**.
 
+Everything can be done by hand, or by the scripts in [`arch/`](https://github.com/arthurTemporim/my-env/tree/main/arch): they scan the computer first (disks, Windows, GPU, RAM, laptop or VM…) and use what they find as the defaults.
+
 At the end there is a troubleshooting section for problems I've run into.
 
 ## Contents
 
 - [Two ways to install](#two-ways-to-install) · [Conventions](#conventions) · [References](#references)
-- **By hand, always:**
+- **Before the install:**
   [1. Before you start (in Windows)](#1-before-you-start-in-windows) ·
-  [2. USB stick](#2-create-the-usb-stick) ·
+  [2. USB stick](#2-create-the-usb-stick)
+- **The install (Path A does these for you):**
   [3. Live ISO](#3-boot-the-live-iso) ·
   [4. Partitions](#4-partition-the-disk) ·
   [5. Format](#5-format-the-partitions) ·
@@ -25,39 +28,47 @@ At the end there is a troubleshooting section for problems I've run into.
 
 ## Two ways to install
 
-Steps **1 to 9** (partitioning, formatting, `pacstrap`) are always done by hand. They depend on your disk, and a mistake there can erase Windows, so no script does them.
+Steps **1 and 2** (in Windows, and the USB stick) are always done by hand. After booting the USB stick you pick one path:
 
-After `arch-chroot` you pick one path:
+- **Path A, the scripts.** One command on the live ISO ([step 10](#10-path-a-run-the-script)). It scans the PC, asks everything in one form, then does steps 3 to 11 unattended: partitions, format, `pacstrap`, `fstab`, `chroot` and all the configuration.
+- **Path B, by hand.** Steps 3 to 9, then [11](#11-path-b-configure-by-hand): the same commands, in the same order and with the same packages.
 
-- **Path A, the script.** [`arch/install.sh`](https://github.com/arthurTemporim/my-env/blob/main/arch/install.sh) asks a few questions in a form, then does everything else unattended.
-- **Path B, by hand.** The same steps written as commands, in the same order and with the same packages.
+You can also mix them: do steps 3 to 9 by hand and run the script inside the `chroot` (it then only does step 11), or run a single step script later.
 
-Each script component maps to one section of Path B:
+> ⚠️ **Partitioning is the risky part.** The script never writes the disk before you type its name (and `ERASE` to wipe it). In *free space* mode it only adds partitions next to Windows and reuses the ESP without formatting it. Still: **back up first** ([step 1](#1-before-you-start-in-windows)).
 
-| Script component | Section in Path B | What it does |
-|---|---|---|
-| *(always)* | [11.1](#111-pacman-configuration) | Pacman config + keyring |
-| `pacman` | [11.1](#111-pacman-configuration) | Color, ILoveCandy, multilib |
-| `mirrors` | [11.2](#112-mirrors-reflector) | Fastest mirrors with reflector |
-| *(always)* | [11.3](#113-system-upgrade) – [11.8](#118-git) | Upgrade, time, locale, keyboard, base packages, users, yay, git |
-| `nvidia` | [11.9](#119-nvidia-driver) | NVIDIA driver |
-| `gnome` | [11.10](#1110-gnome-desktop) | GNOME + GDM |
-| `audio` | [11.11](#1111-audio-and-bluetooth) | PipeWire + Bluetooth |
-| `fonts` | [11.12](#1112-fonts) | Fonts |
-| `cli` | [11.13](#1113-cli-tools) | CLI tools |
-| `apps` | [11.14](#1114-desktop-apps) | Desktop apps |
-| `vbox` | [11.15](#1115-virtualbox) | VirtualBox |
-| `zoom`, `spotify`, `pycharm` | [11.16](#1116-zoom-spotify-pycharm) | Zoom, Spotify, PyCharm |
-| `docker` | [11.17](#1117-docker) | Docker |
-| `python` | [11.18](#1118-python) | pyenv + virtualenvwrapper + uv |
-| `power` | [11.19](#1119-power-profiles) | Power profiles |
-| `firewall` | [11.20](#1120-firewall) | ufw |
-| `maint` | [11.21](#1121-maintenance-timers) | TRIM, cache cleanup, btrfs scrub |
-| `dotfiles` | [11.22](#1122-dotfiles) | bashrc, aliases, vimrc |
-| `zram` | [11.23](#1123-zram) | Compressed swap in RAM |
-| `snapshots` | [11.24](#1124-snapshots-timeshift--grub-btrfs) | Timeshift + grub-btrfs |
-| *(always)* | [11.25](#1125-initramfs) | mkinitcpio |
-| `grub` | [11.26](#1126-grub-bootloader--dual-boot) | GRUB + Windows entry |
+Each section below names the script that does it. The scripts live in [`arch/`](https://github.com/arthurTemporim/my-env/tree/main/arch):
+
+| Script | Section | What it does | Default |
+|---|---|---|---|
+| `scan/scan.sh` | – | Disks (`fdisk -l`), installed OSes, free space, CPU, RAM, GPU, VM, laptop, Wi-Fi/Bluetooth, UEFI, Secure Boot | always |
+| `live/01-prepare.sh` | [3](#3-boot-the-live-iso) | Keymap, UEFI check, Wi-Fi with menus, clock | always |
+| `live/02-partition.sh` | [4](#4-partition-the-disk) | Free space next to Windows / wipe disk / existing partitions / cfdisk | from the scan |
+| `live/03-format-mount.sh` | [5](#5-format-the-partitions), [6](#6-create-btrfs-subvolumes-and-mount) | mkfs, btrfs subvolumes, mount, swap | always |
+| `live/04-pacstrap.sh` | [7](#7-install-the-base-system), [8](#8-generate-fstab) | Base system with the right microcode, fstab | always |
+| `live/05-chroot.sh` | [9](#9-enter-the-new-system-chroot) | Runs the `steps/` below inside the chroot | always |
+| `steps/pacman.sh` | [11.1](#111-pacman-configuration) | Pacman config + keyring; component `pacman`: Color, ILoveCandy, multilib | always |
+| `steps/mirrors.sh` | [11.2](#112-mirrors-reflector) | Fastest mirrors with reflector | on |
+| `steps/upgrade.sh` … `git.sh` | [11.3](#113-system-upgrade) – [11.8](#118-git) | Upgrade, time, locale, keyboard, base packages, users, yay, git | always |
+| `steps/gpu.sh` | [11.9](#119-gpu-drivers) | NVIDIA, AMD or Intel driver for the GPU found | on if a GPU is found |
+| `steps/vm-guest.sh` | [11.10](#1110-virtual-machine-guest-tools) | Guest tools for QEMU, VirtualBox, VMware, Hyper-V | on in a VM |
+| `steps/gnome.sh` | [11.11](#1111-gnome-desktop) | GNOME + GDM | on |
+| `steps/audio.sh` | [11.12](#1112-audio-and-bluetooth) | PipeWire, Bluetooth if there is an adapter | on |
+| `steps/fonts.sh` | [11.13](#1113-fonts) | Fonts | on |
+| `steps/cli.sh` | [11.14](#1114-cli-tools) | CLI tools | on |
+| `steps/apps.sh` | [11.15](#1115-desktop-apps) | Desktop apps | on |
+| `steps/obsidian.sh` | [11.16](#1116-obsidian) | Obsidian | on |
+| `steps/zoom.sh`, `spotify.sh`, `pycharm.sh` | [11.17](#1117-zoom-spotify-pycharm) | Zoom, Spotify, PyCharm | on |
+| `steps/docker.sh` | [11.18](#1118-docker) | Docker | on |
+| `steps/python.sh` | [11.19](#1119-python) | pyenv + virtualenvwrapper + uv | on |
+| `steps/power.sh` | [11.20](#1120-power-profiles) | Power profiles | on for laptops |
+| `steps/firewall.sh` | [11.21](#1121-firewall) | ufw | on |
+| `steps/maint.sh` | [11.22](#1122-maintenance-timers) | TRIM (SSD only), cache cleanup, btrfs scrub | on |
+| `steps/dotfiles.sh` | [11.23](#1123-dotfiles) | `arch_linux.bashrc`, bashrc, aliases, vimrc | on |
+| `steps/zram.sh` | [11.24](#1124-zram) | Compressed swap in RAM | on |
+| `steps/snapshots.sh` | [11.25](#1125-snapshots-timeshift--grub-btrfs) | Timeshift + grub-btrfs | on |
+| `steps/initramfs.sh` | [11.26](#1126-initramfs) | mkinitcpio | always |
+| `steps/grub.sh` | [11.27](#1127-grub-bootloader--dual-boot) | GRUB, Windows entry when Windows was found | on |
 
 ## Conventions
 
@@ -131,6 +142,8 @@ Do these in Windows **before** booting the USB stick:
 
 ## 3. Boot the live ISO
 
+*Script: `live/01-prepare.sh`*
+
 Boot from the USB stick (the boot menu key is usually F12, F8 or Esc). You land in a root shell (`zsh`).
 
 ```sh
@@ -155,6 +168,8 @@ The last command must print `64`. If it says "No such file or directory", you bo
 ```
 
 ## 4. Partition the disk
+
+*Script: `live/02-partition.sh`. It reads the same `lsblk`/`fdisk -l` output as below, finds Windows and the free space, and suggests one of four modes: **free space** (this section), **wipe disk** (the "fresh disk" box below), **existing partitions** or **cfdisk** by hand. `bash arch/scan/scan.sh` shows what it found without changing anything.*
 
 Windows usually already has these partitions:
 
@@ -244,7 +259,7 @@ Now set the variables used in the rest of the guide. **Use your own numbers:**
 >
 > **Swap** is space the kernel uses when RAM runs out. This guide uses both kinds:
 >
-> - **zram** ([11.23](#1123-zram)) is a compressed swap *in RAM*. It is very fast, so it is used first.
+> - **zram** ([11.24](#1124-zram)) is a compressed swap *in RAM*. It is very fast, so it is used first.
 > - The **swap partition** is used only when zram is full, and it is what makes **hibernation** possible: the RAM contents are saved to disk.
 >
 > **Alternatives:**
@@ -254,6 +269,8 @@ Now set the variables used in the rest of the guide. **Use your own numbers:**
 > See [Swap](https://wiki.archlinux.org/title/Swap).
 
 ## 5. Format the partitions
+
+*Script: `live/03-format-mount.sh` (also step 6). It formats the ESP only if it created it.*
 
 ```sh
 # mkswap $SWAP
@@ -282,6 +299,8 @@ Only on a **fresh disk** (never on the Windows ESP):
 > See [File systems](https://wiki.archlinux.org/title/File_systems).
 
 ## 6. Create btrfs subvolumes and mount
+
+*Script: `live/03-format-mount.sh`*
 
 Create the subvolumes on the top level of the btrfs partition:
 
@@ -327,6 +346,8 @@ Mount everything in its place, then turn the swap on (so `genfstab` adds it to f
 
 ## 7. Install the base system
 
+*Script: `live/04-pacstrap.sh` (also step 8). It picks the microcode from the CPU and the kernel from the form.*
+
 Only if you use an old ISO, and package signature errors show up, update the keyring first. On the live ISO, `-Sy` (sync without a full upgrade) is OK. Never do this on an installed system.
 
 ```sh
@@ -363,6 +384,8 @@ Install the base system. Use `amd-ucode` instead of `intel-ucode` on an AMD CPU:
 
 ## 8. Generate fstab
 
+*Script: `live/04-pacstrap.sh`*
+
 ```sh
 # genfstab -U /mnt >> /mnt/etc/fstab
 # sed -i -E 's/subvolid=[0-9]+,?//; s/,(\s)/\1/' /mnt/etc/fstab
@@ -382,6 +405,8 @@ Check the output. There should be:
 
 ## 9. Enter the new system (chroot)
 
+*Script: `live/05-chroot.sh` (copies the scripts and your answers into the new system and runs step 11 there)*
+
 ```sh
 # arch-chroot /mnt
 ```
@@ -396,25 +421,38 @@ Check the output. There should be:
 
 ## 10. Path A: run the script
 
-Inside the chroot:
+On the live ISO, right after booting (connect the Wi-Fi first if you need it, see [step 3](#3-boot-the-live-iso); Ethernet just works):
 
 ```sh
-# curl -fsSL https://raw.githubusercontent.com/arthurTemporim/my-env/main/arch/install.sh -o install.sh
-# bash install.sh
+# bash <(curl -fsSL https://raw.githubusercontent.com/arthurTemporim/my-env/main/arch/bootstrap.sh)
 ```
 
-A form asks for:
-- user, hostname, Git name and email
-- timezone, keymaps, locales and mirror countries
-- Python version (`3.14`; you can type `3.15`)
-- the ESP mount point (`/boot/efi`) and the passwords
-- a checklist of components (see the [table above](#two-ways-to-install))
+`bootstrap.sh` downloads the repo to `/root/my-env` and starts `arch/install.sh`. Then:
 
-Press **Enter** to keep the defaults. After that it runs unattended.
+1. **Scan.** A report of what it found: disks and partitions, Windows or other Linux, free space, CPU, RAM, GPU, laptop or VM, Wi-Fi, Bluetooth, Secure Boot. Problems show at the end (Secure Boot on, BitLocker, Windows Fast Startup).
+2. **Form.** User, hostname, Git, timezone (guessed from your IP), keymaps, locales, mirror countries (your country added), Python version, kernel, the **disk plan**, the passwords and a checklist of components. The defaults come from the scan: the GPU driver for your card, power profiles only on a laptop, guest tools only in a VM, a swap the size of your RAM, a Windows entry in GRUB when Windows is there.
+3. **Disk confirmation.** The plan is shown, and nothing is written until you type the disk name (plus `ERASE` to wipe a whole disk).
+4. **Unattended.** Partitions, format, pacstrap, fstab, then every selected step inside the chroot. A summary lists what worked and what failed.
 
-- It writes a log to `/var/log/arch-install.log` and shows a summary at the end.
-- It is **safe to re-run** if a step fails.
+Press **Enter** to keep the defaults.
+
+- Logs: `/root/arch-install/install.log` on the ISO, `/var/log/arch-install.log` in the new system.
+- It is **safe to re-run**: done disk steps are skipped, packages use `--needed`.
+- Your answers (never the passwords) are saved, and after the install kept in `/etc/arch-install/` with a copy of the scripts. `arch-step gpu` (from `arch_linux.bashrc`) re-runs one step later.
 - Defaults can also come from environment variables, e.g. `USER_NAME=bob HOST_NAME=box bash install.sh`.
+
+Other ways to run it (from `/root/my-env`, where `bootstrap.sh` put the repo, or from your own clone):
+
+```sh
+# bash arch/install.sh --scan              # only the scan report
+# bash arch/install.sh --list              # steps and components with the scan's defaults
+# DRY_RUN=1 bash arch/install.sh           # print what it would do, change nothing
+# bash arch/live/02-partition.sh           # one live step on its own
+# bash arch/steps/docker.sh                # one configuration step on its own
+# bash arch/install.sh --only gpu,grub     # some steps, with the saved answers
+```
+
+Did steps 3 to 9 by hand? Inside the chroot, run the same `bootstrap.sh` line: it notices the chroot and only does step 11.
 
 When it finishes, go to [step 12](#12-reboot-and-first-boot).
 
@@ -422,11 +460,11 @@ When it finishes, go to [step 12](#12-reboot-and-first-boot).
 
 ## 11. Path B: configure by hand
 
-Everything here runs **inside the chroot**, in the same order as the script. Commands marked `$` run as your user: first open a shell with `su - arthur`, and go back to root with `exit`.
+Everything here runs **inside the chroot**, in the same order as the scripts. Commands marked `$` run as your user: first open a shell with `su - arthur`, and go back to root with `exit`.
 
 ### 11.1 Pacman configuration
 
-*Script: always, plus component `pacman`*
+*Script: `steps/pacman.sh`, always; Color, ILoveCandy and multilib with component `pacman`. It also sets `MAKEFLAGS=-j$(nproc)` in `/etc/makepkg.conf`.*
 
 Edit `/etc/pacman.conf`:
 
@@ -466,7 +504,7 @@ Refresh the keyring:
 
 ### 11.2 Mirrors (reflector)
 
-*Script: component `mirrors`*
+*Script: `steps/mirrors.sh` (component `mirrors`)*
 
 ```sh
 # pacman -S reflector
@@ -486,7 +524,7 @@ EOF
 
 ### 11.3 System upgrade
 
-*Script: always*
+*Script: `steps/upgrade.sh`, always*
 
 ```sh
 # pacman -Syu
@@ -494,7 +532,7 @@ EOF
 
 ### 11.4 Time, locale, keyboard, hostname
 
-*Script: always*
+*Script: `steps/locale.sh`, always*
 
 **Timezone and hardware clock:**
 
@@ -557,7 +595,7 @@ EOF
 
 ### 11.5 Base packages
 
-*Script: always*
+*Script: `steps/base-pkgs.sh`, always*
 
 ```sh
 # pacman -S --needed base-devel linux-headers btrfs-progs compsize sudo networkmanager \
@@ -579,7 +617,7 @@ EOF
 
 ### 11.6 Users and sudo
 
-*Script: always*
+*Script: `steps/users.sh`, always*
 
 ```sh
 # passwd                                   # root password
@@ -598,7 +636,7 @@ EOF
 
 ### 11.7 yay (AUR helper)
 
-*Script: always*
+*Script: `steps/yay.sh`, always*
 
 `makepkg` refuses to run as root, so switch to your user:
 
@@ -621,7 +659,7 @@ $ cd ~ && rm -rf /tmp/yay
 
 ### 11.8 Git
 
-*Script: always*
+*Script: `steps/git.sh`, always*
 
 ```sh
 $ git config --global user.name "arthurtemporim"
@@ -629,11 +667,33 @@ $ git config --global user.email "arthurrtl@gmail.com"
 $ git config --global init.defaultBranch main
 ```
 
-### 11.9 NVIDIA driver
+### 11.9 GPU drivers
 
-*Script: component `nvidia` (detects the GPU and picks the package)*
+*Script: `steps/gpu.sh` (component `gpu`). It installs what the scan found, for each GPU in the PC; nothing in a VM.*
 
-Find your GPU and its codename (e.g. `GM108` = Maxwell):
+See your GPUs:
+
+```sh
+# lspci -k | grep -EA3 'VGA|3D|Display'
+```
+
+**Intel** (integrated graphics):
+
+```sh
+# pacman -S mesa vulkan-intel intel-media-driver libva-utils
+```
+
+Intel GPUs older than Broadwell (HD Graphics 2000–4600, before 2014) use `libva-intel-driver` instead of `intel-media-driver` for video decoding.
+
+**AMD** (Radeon, and Ryzen integrated graphics):
+
+```sh
+# pacman -S mesa vulkan-radeon libva-utils
+```
+
+`mesa` includes the video decoding drivers. No `xf86-video-*` package is needed on Wayland. Check video decoding with `vainfo`.
+
+**NVIDIA.** Find the codename (e.g. `GM108` = Maxwell):
 
 ```sh
 # lspci -k -d 10de:
@@ -641,7 +701,7 @@ Find your GPU and its codename (e.g. `GM108` = Maxwell):
 
 | Generation (codename) | Examples | Install |
 |---|---|---|
-| Turing (TU), Ampere (GA), Ada (AD), Blackwell (GB) and newer | GTX 16xx, RTX 20xx–50xx | `pacman -S nvidia-open nvidia-utils nvidia-settings` |
+| Turing (TU), Ampere (GA), Ada (AD), Blackwell (GB) and newer | GTX 16xx, RTX 20xx–50xx | `pacman -S nvidia-open nvidia-utils nvidia-settings libva-nvidia-driver` |
 | Maxwell (GM), Pascal (GP), Volta (GV) | GTX 9xx, **940MX**, GTX 10xx | `yay -S nvidia-580xx-dkms nvidia-580xx-utils` (AUR) |
 | Kepler (GK) | GTX 6xx/7xx | `yay -S nvidia-470xx-dkms nvidia-470xx-utils` (AUR, may break on new kernels) |
 | Older | — | nothing: the default `nouveau` driver is used |
@@ -658,7 +718,7 @@ $ yay -S nvidia-580xx-dkms nvidia-580xx-utils
 # pacman -S nvidia-prime
 ```
 
-**Keep `nouveau` from loading early.** Remove `kms` from the `HOOKS=(...)` line in `/etc/mkinitcpio.conf`. The initramfs is rebuilt in [11.25](#1125-initramfs).
+**Keep `nouveau` from loading early.** Remove `kms` from the `HOOKS=(...)` line in `/etc/mkinitcpio.conf`. The initramfs is rebuilt in [11.26](#1126-initramfs).
 
 ```sh
 # sed -i -E '/^HOOKS=/s/ kms( |\))/\1/' /etc/mkinitcpio.conf
@@ -672,9 +732,22 @@ $ yay -S nvidia-580xx-dkms nvidia-580xx-utils
 >
 > Wayland works with all of them. Modesetting is on by default in current drivers. See [NVIDIA](https://wiki.archlinux.org/title/NVIDIA).
 
-### 11.10 GNOME desktop
+### 11.10 Virtual machine guest tools
 
-*Script: component `gnome`*
+*Script: `steps/vm-guest.sh` (component `vm-guest`, on only when the scan finds a VM)*
+
+Only when Arch runs **inside** a virtual machine. They give clipboard sharing, automatic screen resize and clean shutdown. `systemd-detect-virt` says which hypervisor it is:
+
+| Hypervisor | Install |
+|---|---|
+| QEMU/KVM (virt-manager, GNOME Boxes) | `pacman -S qemu-guest-agent spice-vdagent` (both start by themselves) |
+| VirtualBox | `pacman -S virtualbox-guest-utils` + `systemctl enable vboxservice.service` |
+| VMware | `pacman -S open-vm-tools` + `systemctl enable vmtoolsd.service vmware-vmblock-fuse.service` |
+| Hyper-V | `pacman -S hyperv` + `systemctl enable hv_kvp_daemon.service hv_vss_daemon.service` |
+
+### 11.11 GNOME desktop
+
+*Script: `steps/gnome.sh` (component `gnome`)*
 
 ```sh
 # pacman -S gnome gnome-browser-connector gdm   # Enter = install the whole group
@@ -703,9 +776,9 @@ $ yay -S nvidia-580xx-dkms nvidia-580xx-utils
 >
 > See [Desktop environment](https://wiki.archlinux.org/title/Desktop_environment) and [Display manager](https://wiki.archlinux.org/title/Display_manager).
 
-### 11.11 Audio and Bluetooth
+### 11.12 Audio and Bluetooth
 
-*Script: component `audio`*
+*Script: `steps/audio.sh` (component `audio`)*
 
 ```sh
 # pacman -S pipewire pipewire-pulse pipewire-alsa wireplumber sof-firmware alsa-utils alsa-ucm-conf \
@@ -721,9 +794,9 @@ $ yay -S nvidia-580xx-dkms nvidia-580xx-utils
 >
 > The packages: `pipewire-pulse` and `pipewire-alsa` let old apps talk to it, `wireplumber` is its session manager, and `sof-firmware` is needed by many recent laptops' sound cards. PipeWire starts on its own when you log in, so there is no service to enable.
 
-### 11.12 Fonts
+### 11.13 Fonts
 
-*Script: component `fonts`*
+*Script: `steps/fonts.sh` (component `fonts`)*
 
 ```sh
 # pacman -S noto-fonts noto-fonts-emoji noto-fonts-cjk ttf-jetbrains-mono
@@ -731,9 +804,9 @@ $ yay -S nvidia-580xx-dkms nvidia-580xx-utils
 
 Noto covers almost every alphabet, plus emoji and Chinese/Japanese/Korean (CJK). JetBrains Mono is a good programming font.
 
-### 11.13 CLI tools
+### 11.14 CLI tools
 
-*Script: component `cli`*
+*Script: `steps/cli.sh` (component `cli`)*
 
 ```sh
 # pacman -S vim git links make tree htop nvtop curl wget jq unzip zip openssh github-cli \
@@ -752,41 +825,30 @@ The less obvious ones:
 | `qemu-img` | Converts disk images (vdi, qcow2, vmdk…) |
 | `bash-completion` | Tab completion for git, systemctl, pacman… (automatic, nothing to `source`) |
 
-### 11.14 Desktop apps
+### 11.15 Desktop apps
 
-*Script: component `apps`*
+*Script: `steps/apps.sh` (component `apps`)*
 
 ```sh
-# pacman -S terminator firefox code vlc transmission-gtk libreoffice-fresh obsidian
+# pacman -S terminator firefox code vlc transmission-gtk libreoffice-fresh
 $ yay -S google-chrome
 ```
 
 `code` is **Code - OSS**, the open-source build of VS Code. It uses the Open VSX extension store. For Microsoft's build, with the official marketplace and remote/SSH extensions, use `yay -S visual-studio-code-bin` instead.
 
-### 11.15 VirtualBox
+### 11.16 Obsidian
 
-*Script: component `vbox`*
-
-```sh
-# pacman -S virtualbox virtualbox-host-dkms virtualbox-sdk
-# usermod -aG vboxusers arthur
-```
-
-On btrfs, turn off copy-on-write for the VM folder **before** creating VMs. Big disk images get fragmented badly with CoW:
+*Script: `steps/obsidian.sh` (component `obsidian`)*
 
 ```sh
-$ mkdir -p ~/"VirtualBox VMs" && chattr +C ~/"VirtualBox VMs"
+# pacman -S obsidian
 ```
 
-> 💡 **What are the alternatives to VirtualBox?**
->
-> **QEMU/KVM** with **virt-manager** (or **GNOME Boxes**) is built into the kernel and usually faster. VirtualBox is simpler and runs the same way on Windows and macOS. See [VirtualBox](https://wiki.archlinux.org/title/VirtualBox).
->
-> `virtualbox-host-dkms` builds the kernel modules for any installed kernel. It replaced the old `virtualbox-host-modules-arch`.
+[Obsidian](https://obsidian.md) is a notes app that keeps everything as plain Markdown files in a folder (a *vault*). It's in the official `extra` repo, so it updates with `pacman -Syu`. To sync vaults between machines, put the folder in a git repo or a synced folder, or use Obsidian Sync.
 
-### 11.16 Zoom, Spotify, PyCharm
+### 11.17 Zoom, Spotify, PyCharm
 
-*Script: components `zoom`, `spotify`, `pycharm`*
+*Script: `steps/zoom.sh`, `steps/spotify.sh`, `steps/pycharm.sh`*
 
 ```sh
 $ yay -S zoom
@@ -796,9 +858,9 @@ $ yay -S pycharm
 
 PyCharm is also in the official repo as `pycharm-community-edition`. That build is from open-source code and needs no AUR build.
 
-### 11.17 Docker
+### 11.18 Docker
 
-*Script: component `docker`*
+*Script: `steps/docker.sh` (component `docker`)*
 
 ```sh
 # pacman -S docker docker-compose docker-buildx
@@ -816,9 +878,9 @@ PyCharm is also in the official repo as `pycharm-community-edition`. That build 
 >
 > Docker's data lives in the `@docker` subvolume, so it doesn't fill your snapshots. See [Docker](https://wiki.archlinux.org/title/Docker).
 
-### 11.18 Python
+### 11.19 Python
 
-*Script: component `python`*
+*Script: `steps/python.sh` (component `python`)*
 
 Install pyenv, uv, and the libraries needed to compile Python:
 
@@ -835,7 +897,7 @@ $ pyenv install -s $v && pyenv global $v
 $ $PYENV_ROOT/versions/$v/bin/python -m pip install -U pip virtualenv virtualenvwrapper
 ```
 
-The bashrc from [11.22](#1122-dotfiles) runs `pyenv init` and loads virtualenvwrapper (`mkvirtualenv`, `workon`).
+The bashrc from [11.23](#1123-dotfiles) runs `pyenv init` and loads virtualenvwrapper (`mkvirtualenv`, `workon`).
 
 > 💡 **pyenv, virtualenv, uv: which does what?**
 >
@@ -845,9 +907,9 @@ The bashrc from [11.22](#1122-dotfiles) runs `pyenv init` and loads virtualenvwr
 >
 > Never `sudo pip install`: it conflicts with pacman. See [pyenv](https://github.com/pyenv/pyenv).
 
-### 11.19 Power profiles
+### 11.20 Power profiles
 
-*Script: component `power`*
+*Script: `steps/power.sh` (component `power`)*
 
 ```sh
 # pacman -S power-profiles-daemon
@@ -858,9 +920,9 @@ This adds the *Power Saver / Balanced / Performance* modes in GNOME's top-right 
 
 Alternatives: **TLP** or **auto-cpufreq** give finer laptop tuning, but don't install them together with power-profiles-daemon. See [Power management](https://wiki.archlinux.org/title/Power_management).
 
-### 11.20 Firewall
+### 11.21 Firewall
 
-*Script: component `firewall`*
+*Script: `steps/firewall.sh` (component `firewall`)*
 
 ```sh
 # pacman -S ufw
@@ -878,9 +940,9 @@ Arch's default ufw policy **denies incoming** and **allows outgoing** connection
 >
 > Ports that Docker publishes (`-p 8080:80`) **skip ufw rules**. Bind them to `127.0.0.1` if they shouldn't be public.
 
-### 11.21 Maintenance timers
+### 11.22 Maintenance timers
 
-*Script: component `maint`*
+*Script: `steps/maint.sh` (component `maint`)*
 
 ```sh
 # pacman -S pacman-contrib
@@ -889,24 +951,33 @@ Arch's default ufw policy **denies incoming** and **allows outgoing** connection
 
 | Timer | What it does |
 |---|---|
-| `fstrim.timer` | Weekly SSD **TRIM**: tells the SSD which blocks are free (btrfs also does this continuously with `discard=async`, so this is a safety net) |
+| `fstrim.timer` | (only with an SSD) Weekly SSD **TRIM**: tells the SSD which blocks are free (btrfs also does this continuously with `discard=async`, so this is a safety net) |
 | `paccache.timer` | Weekly cleanup of old packages in the pacman cache. Keeps the last 3 versions |
 | `btrfs-scrub@-.timer` | Monthly **scrub**: reads all data and checks it against its checksums (`-` is systemd's name for `/`) |
 
-### 11.22 Dotfiles
+### 11.23 Dotfiles
 
-*Script: component `dotfiles`*
+*Script: `steps/dotfiles.sh` (component `dotfiles`)*
 
 ```sh
-$ for f in bashrc bash_aliases vimrc; do
-    [ -f ~/.$f ] && cp ~/.$f ~/.$f.bak
-    curl -fsSL https://raw.githubusercontent.com/arthurTemporim/my-env/main/bash/$f -o ~/.$f
+$ base=https://raw.githubusercontent.com/arthurTemporim/my-env/main
+$ for f in "arch/arch_linux.bashrc .bashrc" "bash/bashrc .bashrc.base" "bash/bash_aliases .bash_aliases" "bash/vimrc .vimrc"; do
+    set -- $f
+    [ -f ~/$2 ] && cp ~/$2 ~/$2.bak
+    curl -fsSL $base/$1 -o ~/$2
   done
 ```
 
-### 11.23 zram
+| File | What |
+|---|---|
+| `~/.bashrc` ← `arch/arch_linux.bashrc` | Arch helpers: `update`, `orphans`, `cleancache`, `mirrors`, `snap`/`snaps`, `gpuinfo`, `sysinfo`, `jlog`, `arch-step`… Type `archhelp` |
+| `~/.bashrc.base` ← `bash/bashrc` | The shared part (prompt, history, colors, pyenv, virtualenvwrapper). `~/.bashrc` loads it |
+| `~/.bash_aliases` ← `bash/bash_aliases` | Aliases; machine-specific ones go in `~/.bash_aliases.local` |
+| `~/.vimrc` ← `bash/vimrc` | Vim config |
 
-*Script: component `zram`*
+### 11.24 zram
+
+*Script: `steps/zram.sh` (component `zram`)*
 
 ```sh
 # pacman -S zram-generator
@@ -933,9 +1004,9 @@ EOF
 >
 > After booting, check with `swapon --show` or `zramctl`.
 
-### 11.24 Snapshots (Timeshift + grub-btrfs)
+### 11.25 Snapshots (Timeshift + grub-btrfs)
 
-*Script: component `snapshots`*
+*Script: `steps/snapshots.sh` (component `snapshots`)*
 
 Install Timeshift and cron (Timeshift uses cron to schedule snapshots):
 
@@ -1010,9 +1081,9 @@ $ yay -S timeshift-autosnap
 >
 > **Alternative: [Snapper](https://wiki.archlinux.org/title/Snapper)** + `snap-pac`, the Arch Wiki's choice. It gives finer control (pre/post pairs per pacman transaction, per-subvolume configs), but it is CLI-based and uses a different subvolume layout. [Timeshift](https://wiki.archlinux.org/title/Timeshift) is simpler and has a GUI.
 
-### 11.25 Initramfs
+### 11.26 Initramfs
 
-*Script: always*
+*Script: `steps/initramfs.sh`, always*
 
 ```sh
 # mkinitcpio -P
@@ -1024,9 +1095,11 @@ $ yay -S timeshift-autosnap
 >
 > [`mkinitcpio`](https://wiki.archlinux.org/title/Mkinitcpio) builds it from the `HOOKS` in `/etc/mkinitcpio.conf`. `-P` rebuilds it for every installed kernel. pacman rebuilds it on every kernel update. Here we run it by hand because of the NVIDIA hook change. See [Arch boot process](https://wiki.archlinux.org/title/Arch_boot_process).
 
-### 11.26 GRUB bootloader + dual boot
+### 11.27 GRUB bootloader + dual boot
 
-*Script: component `grub`*
+*Script: `steps/grub.sh` (component `grub`)*
+
+The script turns os-prober on (and the menu timeout to 5 s) only when the scan found Windows or another OS; otherwise it leaves it off with a 3 s timeout.
 
 Let GRUB look for Windows (os-prober is turned off by default):
 
@@ -1115,7 +1188,7 @@ If the system doesn't boot, boot the USB stick, mount everything **with the same
 # arch-chroot /mnt
 ```
 
-From there you can, for example, reinstall GRUB ([11.26](#1126-grub-bootloader--dual-boot)), rebuild the initramfs, or `pacman -Syu`.
+From there you can, for example, reinstall GRUB ([11.27](#1127-grub-bootloader--dual-boot)), rebuild the initramfs, or `pacman -Syu`.
 
 ### Restore a snapshot after a bad update
 
@@ -1152,7 +1225,7 @@ $ timedatectl                     # "System clock synchronized: yes"
 
 ### Black screen after an NVIDIA update
 
-Usually the driver no longer supports your card. Check which driver is installed and compare it with the [table in 11.9](#119-nvidia-driver). For example, `nvidia-open` on a Maxwell/Pascal card won't load. From a TTY (`Ctrl+Alt+F3`) or the [rescue chroot](#rescue-from-the-live-iso):
+Usually the driver no longer supports your card. Check which driver is installed and compare it with the [table in 11.9](#119-gpu-drivers). For example, `nvidia-open` on a Maxwell/Pascal card won't load. From a TTY (`Ctrl+Alt+F3`) or the [rescue chroot](#rescue-from-the-live-iso):
 
 ```sh
 $ pacman -Qs nvidia
