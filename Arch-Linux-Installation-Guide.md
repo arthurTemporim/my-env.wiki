@@ -663,7 +663,7 @@ $ cd ~ && rm -rf /tmp/yay
 
 ```sh
 $ git config --global user.name "arthurtemporim"
-$ git config --global user.email "arthurrtl@gmail.com"
+$ git config --global user.email "you@example.com"
 $ git config --global init.defaultBranch main
 ```
 
